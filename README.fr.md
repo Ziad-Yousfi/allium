@@ -35,7 +35,7 @@ Allium n'est pas un projet officiel de Garlic LLM.
 
 ## Fonctions
 
-- **Sidebar** : conversations groupées par date, recherche, nouveau chat, suppression.
+- **Sidebar** : conversations groupées par date, recherche, nouveau chat, suppression. La flèche la réduit en un rail d'icônes, et Allium garde ce choix.
 - **Chat** : historique persistant, réponse en direct, Markdown, bouton copier.
 - **Modèle** : menu en haut à droite, propre à chaque chat. La liste vient du serveur.
 - **Titre** : clic sur le titre pour le renommer.

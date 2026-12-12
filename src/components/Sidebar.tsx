@@ -11,9 +11,11 @@ interface Props {
   onDelete: (id: number) => void;
   onOpenSettings: () => void;
   online: boolean;
+  collapsed: boolean;
+  onToggle: () => void;
 }
 
-export default function Sidebar({ chats, activeId, busyChatId, onSelect, onNew, onDelete, onOpenSettings, online }: Props) {
+export default function Sidebar({ chats, activeId, busyChatId, onSelect, onNew, onDelete, onOpenSettings, online, collapsed, onToggle }: Props) {
   const [query, setQuery] = useState("");
   const [confirmId, setConfirmId] = useState<number | null>(null);
 
@@ -26,7 +28,7 @@ export default function Sidebar({ chats, activeId, busyChatId, onSelect, onNew, 
   const groups = useMemo(() => groupChats(filtered), [filtered]);
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar${collapsed ? " collapsed" : ""}`}>
       <div className="brand">
         <div className="brand-mark" aria-hidden="true">
           <span className="sprout big" />
@@ -36,13 +38,23 @@ export default function Sidebar({ chats, activeId, busyChatId, onSelect, onNew, 
           <span>chat local</span>
         </div>
         <span className={`dot ${online ? "online" : "offline"}`} title={online ? "Serveur joignable" : "Serveur hors ligne"} />
+        <button
+          className="collapse"
+          onClick={onToggle}
+          aria-expanded={!collapsed}
+          title={collapsed ? "Afficher l'historique" : "Réduire l'historique"}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            {collapsed ? <path d="m9 6 6 6-6 6" /> : <path d="m15 6-6 6 6 6" />}
+          </svg>
+        </button>
       </div>
 
-      <button className="new-chat" onClick={onNew}>
+      <button className="new-chat" onClick={onNew} title="Nouveau chat">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
           <path d="M12 5v14M5 12h14" />
         </svg>
-        Nouveau chat
+        <span>Nouveau chat</span>
       </button>
 
       <div className="search">
@@ -129,12 +141,12 @@ export default function Sidebar({ chats, activeId, busyChatId, onSelect, onNew, 
         ))}
       </div>
 
-      <button className="sidebar-foot" onClick={onOpenSettings}>
+      <button className="sidebar-foot" onClick={onOpenSettings} title="Paramètres">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
           <circle cx="12" cy="12" r="3.2" />
           <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.5-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.5l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4 1.7 1.7 0 0 0-1.6 0Z" />
         </svg>
-        Paramètres
+        <span>Paramètres</span>
       </button>
     </aside>
   );

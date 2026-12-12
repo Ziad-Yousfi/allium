@@ -44,6 +44,9 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [title, setTitle] = useState("");
   const [booting, setBooting] = useState(true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    () => localStorage.getItem("allium.sidebar") === "closed"
+  );
 
   const activeRef = useRef<number | null>(null);
   activeRef.current = activeId;
@@ -242,7 +245,7 @@ export default function App() {
       : "Serveur hors ligne";
 
   return (
-    <div className="app">
+    <div className={`app${sidebarCollapsed ? " collapsed" : ""}`}>
       <Sidebar
         chats={chats}
         activeId={activeId}
@@ -252,6 +255,13 @@ export default function App() {
         onDelete={handleDelete}
         onOpenSettings={() => setShowSettings(true)}
         online={online}
+        collapsed={sidebarCollapsed}
+        onToggle={() =>
+          setSidebarCollapsed((value) => {
+            localStorage.setItem("allium.sidebar", value ? "open" : "closed");
+            return !value;
+          })
+        }
       />
 
       <main className="main">

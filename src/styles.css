@@ -137,6 +137,7 @@ button {
   grid-template-rows: minmax(0, 1fr);
   height: 100%;
   overflow: hidden;
+  transition: grid-template-columns 0.18s ease;
   background:
     radial-gradient(900px 520px at 78% -12%, rgba(var(--accent-2-rgb), 0.075), transparent 62%),
     radial-gradient(700px 420px at 12% 108%, rgba(88, 130, 255, 0.05), transparent 60%),
@@ -229,7 +230,12 @@ button {
   line-height: 1.15;
 }
 
+.brand-text {
+  min-width: 0;
+}
+
 .brand-text strong {
+  white-space: nowrap;
   font-size: 15px;
   letter-spacing: 0.2px;
 }
@@ -255,6 +261,22 @@ button {
 
 .dot.offline {
   background: var(--dim);
+}
+
+.collapse {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  color: var(--dim);
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.collapse:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .new-chat {
@@ -480,6 +502,49 @@ button {
 .sidebar-foot:hover {
   color: var(--text);
   background: rgba(255, 255, 255, 0.03);
+}
+
+/* ---------- sidebar réduite ---------- */
+
+.app.collapsed {
+  grid-template-columns: 64px 1fr;
+}
+
+.sidebar.collapsed {
+  padding: 14px 8px 10px;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar.collapsed .brand {
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 0 4px;
+}
+
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .dot,
+.sidebar.collapsed .search,
+.sidebar.collapsed .chat-list {
+  display: none;
+}
+
+.sidebar.collapsed .new-chat {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 11px;
+}
+
+.sidebar.collapsed .new-chat span,
+.sidebar.collapsed .sidebar-foot span {
+  display: none;
+}
+
+.sidebar.collapsed .sidebar-foot {
+  justify-content: center;
+  margin: auto -8px 0;
+  padding: 9px 0;
 }
 
 /* ---------- main ---------- */

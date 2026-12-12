@@ -35,7 +35,7 @@ Allium is not an official Garlic LLM project.
 
 ## Features
 
-- **Sidebar**: chats grouped by date, search, new chat, delete.
+- **Sidebar**: chats grouped by date, search, new chat, delete. The arrow collapses it to a thin icon rail, and Allium remembers the choice.
 - **Chat**: persistent history, live answer, Markdown, copy button.
 - **Model**: menu in the top right corner, set per chat. The list comes from the server.
 - **Title**: click the title to rename the chat.
