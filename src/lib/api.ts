@@ -1,5 +1,5 @@
 import { hasBridge, invoke, startBridge } from "./bridge";
-import type { Chat, Message, Settings } from "./types";
+import type { Chat, Message, Settings, UpdateInfo } from "./types";
 
 startBridge();
 
@@ -25,6 +25,9 @@ export const api = {
   sendMessage: (chatId: number, text: string, model: string) =>
     call<Message>("send_message", { chatId, text, model }),
   cancel: (chatId: number) => call<void>("cancel", { chatId }),
+  version: () => call<string>("version"),
+  checkUpdate: () => call<UpdateInfo>("check_update"),
+  installUpdate: (url: string) => call<string>("install_update", { url }),
 };
 
 export const isDesktop = hasBridge;

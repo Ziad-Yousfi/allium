@@ -106,6 +106,20 @@ export async function demoInvoke(cmd: string, args?: Record<string, any>): Promi
       chats = chats.map((c) => (c.id === chatId ? { ...c, updated_at: new Date().toISOString() } : c));
       return reply;
     }
+    case "version":
+      return "1.0.0";
+    case "check_update":
+      await delay(400);
+      return {
+        current: "1.0.0",
+        latest: "1.0.0",
+        available: false,
+        page: "https://github.com/Ziad-Yousfi/allium/releases",
+        asset_url: "",
+        asset_size: 0,
+      };
+    case "install_update":
+      throw new Error("Aperçu web : la mise à jour marche seulement dans l'application.");
     default:
       throw new Error(`commande inconnue : ${cmd}`);
   }

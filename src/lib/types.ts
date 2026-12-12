@@ -22,3 +22,12 @@ export interface Settings {
   model: string;
   theme: string;
 }
+
+export interface UpdateInfo {
+  current: string;
+  latest: string;
+  available: boolean;
+  page: string;
+  asset_url: string;
+  asset_size: number;
+}

@@ -42,6 +42,7 @@ Allium is not an official Garlic LLM project.
 - **Themes**: six colors (Emerald, Ocean, Violet, Amber, Rose, Slate).
 - **Settings**: theme, server address, API key, default model.
 - **Memory**: a minimized window pauses its page.
+- **Updates**: **Settings** has a button that checks GitHub. If a newer version exists, it downloads the installer and starts it.
 
 ## Requirements
 

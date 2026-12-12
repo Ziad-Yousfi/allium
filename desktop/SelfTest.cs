@@ -46,6 +46,18 @@ public static class SelfTest
             {
                 lines.Add($"models_error={ex.Message}");
             }
+
+            try
+            {
+                var update = Updater.CheckAsync().GetAwaiter().GetResult();
+                lines.Add(
+                    $"update current={update.Current} latest={update.Latest} " +
+                    $"available={update.Available} asset={update.AssetUrl}");
+            }
+            catch (Exception ex)
+            {
+                lines.Add($"update_error={ex.Message}");
+            }
         }
         catch (Exception ex)
         {

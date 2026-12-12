@@ -87,6 +87,15 @@ public sealed class Bridge
             case "send_message":
                 return await SendAsync(Long(args, "chatId"), Text(args, "text"), Text(args, "model"));
 
+            case "version":
+                return Updater.CurrentVersion();
+
+            case "check_update":
+                return await Updater.CheckAsync();
+
+            case "install_update":
+                return await Updater.InstallAsync(Text(args, "url"));
+
             default:
                 throw new InvalidOperationException($"commande inconnue : {cmd}");
         }

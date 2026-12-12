@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import type { Settings } from "../lib/types";
+import type { Settings, UpdateInfo } from "../lib/types";
 import { THEMES } from "../lib/themes";
+import { api } from "../lib/api";
 
 interface Props {
   settings: Settings;
@@ -13,6 +14,61 @@ interface Props {
 export default function SettingsDialog({ settings, models, onClose, onSave, onTheme }: Props) {
   const [form, setForm] = useState<Settings>(settings);
   const [visible, setVisible] = useState(false);
+  const [version, setVersion] = useState("");
+  const [update, setUpdate] = useState<UpdateInfo | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [installing, setInstalling] = useState(false);
+  const [updateMsg, setUpdateMsg] = useState<{ text: string; kind: "ok" | "bad" } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    api
+      .version()
+      .then((value) => {
+        if (alive) setVersion(value);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const clean = (err: unknown) => String(err).replace(/^Error:\s*/, "");
+
+  async function checkUpdate() {
+    setChecking(true);
+    setUpdate(null);
+    setUpdateMsg(null);
+    try {
+      const info = await api.checkUpdate();
+      setUpdate(info);
+      if (info.current) setVersion(info.current);
+      if (!info.available) {
+        setUpdateMsg({ text: `Allium est à jour (version ${info.current}).`, kind: "ok" });
+      }
+    } catch (err) {
+      setUpdateMsg({ text: clean(err), kind: "bad" });
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  async function installUpdate() {
+    if (!update) return;
+    setInstalling(true);
+    setUpdateMsg(null);
+    try {
+      await api.installUpdate(update.asset_url);
+      setUpdateMsg({
+        text: "Téléchargement terminé. L'installateur démarre et Allium va se fermer.",
+        kind: "ok",
+      });
+    } catch (err) {
+      setUpdateMsg({ text: clean(err), kind: "bad" });
+    } finally {
+      setInstalling(false);
+    }
+  }
 
   useEffect(() => {
     setForm(settings);
@@ -98,6 +154,24 @@ export default function SettingsDialog({ settings, models, onClose, onSave, onTh
             ))}
           </select>
         </label>
+
+        <div className="field">
+          <span className="field-label">Mise à jour</span>
+          <div className="update-row">
+            <span className="update-version">Version {version || "—"}</span>
+            <button className="btn ghost" onClick={checkUpdate} disabled={checking}>
+              {checking ? "Vérification…" : "Vérifier"}
+            </button>
+          </div>
+          {updateMsg && <p className={`update-msg ${updateMsg.kind}`}>{updateMsg.text}</p>}
+          {update?.available && (
+            <button className="btn primary" onClick={installUpdate} disabled={installing}>
+              {installing
+                ? "Téléchargement…"
+                : `Mettre à jour vers ${update.latest}`}
+            </button>
+          )}
+        </div>
 
         <p className="dialog-note">
           Le serveur, la clé et l'historique restent sur cet ordinateur. Les réglages sont dans
