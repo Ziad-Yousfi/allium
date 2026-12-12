@@ -9,7 +9,7 @@
     <RootNamespace>Allium</RootNamespace>
     <AssemblyName>Allium</AssemblyName>
     <ApplicationIcon>Assets/allium.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>Allium</Product>
     <AssemblyTitle>Allium</AssemblyTitle>
     <InvariantGlobalization>false</InvariantGlobalization>

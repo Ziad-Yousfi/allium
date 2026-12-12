@@ -2,7 +2,7 @@
 ; Compiler avec build-setup.bat (ou ISCC.exe installer\Allium.iss)
 
 #define MyAppName "Allium"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "Allium"
 #define MyAppExeName "Allium.exe"
 #define MyAppId "{{7C4F2B7A-9B31-4D2E-8A55-2D1F6C5B0E11}"

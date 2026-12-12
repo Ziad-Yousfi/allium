@@ -11,7 +11,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4.svg)](#requirements)
 [![.NET](https://img.shields.io/badge/.NET-11-512BD4.svg)](https://dotnet.microsoft.com/)
 [![React](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev/)
-[![Release](https://img.shields.io/badge/release-1.0.0-orange.svg)](/Ziad-Yousfi/allium/releases)
+[![Release](https://img.shields.io/badge/release-1.1.0-orange.svg)](/Ziad-Yousfi/allium/releases)
 [![Downloads](https://img.shields.io/github/downloads/Ziad-Yousfi/allium/total.svg)](/Ziad-Yousfi/allium/releases)
 
 </div>
@@ -53,7 +53,7 @@ Allium is not an official Garlic LLM project.
 ## Install
 
 1. Open the [releases page](/Ziad-Yousfi/allium/releases).
-2. Download `Allium-Setup-1.0.0.exe`.
+2. Download `Allium-Setup-1.1.0.exe`.
 3. Run it. The installer needs no admin rights and installs in `%LOCALAPPDATA%\Programs\Allium`.
 4. Open **Settings** and enter your server address and API key.
 
@@ -103,7 +103,7 @@ desktop\publish\Allium.exe --selftest
 build-setup.bat
 ```
 
-Result: `installer\output\Allium-Setup-1.0.0.exe` (about 47 MB).
+Result: `installer\output\Allium-Setup-1.1.0.exe` (about 47 MB).
 
 - The app is published self-contained: the user installs no .NET.
 - Per-user install, no admin rights, in `%LOCALAPPDATA%\Programs\Allium`.
