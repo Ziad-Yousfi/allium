@@ -1,0 +1,14 @@
+node_modules/
+dist/
+desktop/bin/
+desktop/obj/
+desktop/publish/
+installer/payload/
+installer/output/
+*.log
+
+# réglages et historique locaux : jamais dans le dépôt
+config.json
+.env
+.env.*
+*.db
