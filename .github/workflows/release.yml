@@ -39,38 +39,46 @@ jobs:
             rust/installer/output/Allium-Setup-2.0.0.exe
 
   build-macos:
-    strategy:
-      matrix:
-        include:
-          - arch: aarch64
-            runner: macos-latest
-          - arch: x86_64
-            runner: macos-13
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.arch }}-apple-darwin
-      - name: Build
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Build aarch64
         working-directory: rust
         run: |
-          cargo build --release --target ${{ matrix.arch }}-apple-darwin
-          mkdir -p dist
-          cp target/${{ matrix.arch }}-apple-darwin/release/Allium dist/Allium-${{ matrix.arch }}
-      - name: Create dmg
+          cargo build --release --target aarch64-apple-darwin
+          mkdir -p dist-aarch64
+          cp target/aarch64-apple-darwin/release/Allium dist-aarch64/Allium
+      - name: Build x86_64
         working-directory: rust
         run: |
-          APP=Allium-${{ matrix.arch }}
+          cargo build --release --target x86_64-apple-darwin
+          mkdir -p dist-x86_64
+          cp target/x86_64-apple-darwin/release/Allium dist-x86_64/Allium
+      - name: Create dmg aarch64
+        working-directory: rust
+        run: |
           mkdir -p dmg
-          cp dist/$APP dmg/Allium
+          cp dist-aarch64/Allium dmg/Allium
           chmod +x dmg/Allium
-          hdiutil create -volname "Allium" -srcfolder dmg -ov -format UDZO Allium-${{ matrix.arch }}.dmg
+          hdiutil create -volname "Allium" -srcfolder dmg -ov -format UDZO Allium-macos-aarch64.dmg
+          rm -rf dmg
+      - name: Create dmg x86_64
+        working-directory: rust
+        run: |
+          mkdir -p dmg
+          cp dist-x86_64/Allium dmg/Allium
+          chmod +x dmg/Allium
+          hdiutil create -volname "Allium" -srcfolder dmg -ov -format UDZO Allium-macos-x86_64.dmg
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: macos-${{ matrix.arch }}
-          path: rust/Allium-${{ matrix.arch }}.dmg
+          name: macos
+          path: |
+            rust/Allium-macos-aarch64.dmg
+            rust/Allium-macos-x86_64.dmg
 
   build-linux:
     runs-on: ubuntu-latest
