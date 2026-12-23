@@ -123,20 +123,28 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build binary
+        working-directory: rust
+        run: |
+          cargo build --release
+          cp target/release/Allium Allium
       - name: Install flatpak-builder
         run: |
           sudo apt-get update
           sudo apt-get install -y flatpak flatpak-builder
           sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-      - name: Build
+          sudo flatpak install -y flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08
+      - name: Build flatpak
         working-directory: rust
-        run: echo "flatpak packaging not configured yet" && exit 0
+        run: |
+          flatpak-builder --force-clean build-dir com.allium.Allium.yml
+          flatpak build-bundle build-dir Allium.flatpak com.allium.Allium --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
-        if: false
         with:
           name: flatpak
-          path: rust/*.flatpak
+          path: rust/Allium.flatpak
 
   release:
     needs: [build-windows, build-linux, build-linux-arm]
