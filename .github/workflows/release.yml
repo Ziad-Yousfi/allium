@@ -139,7 +139,7 @@ jobs:
           path: rust/*.flatpak
 
   release:
-    needs: [build-windows, build-macos, build-linux, build-linux-arm]
+    needs: [build-windows, build-linux, build-linux-arm]
     runs-on: ubuntu-latest
     permissions:
       contents: write
