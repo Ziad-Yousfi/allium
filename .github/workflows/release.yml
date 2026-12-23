@@ -138,8 +138,8 @@ jobs:
       - name: Build flatpak
         working-directory: rust
         run: |
-          flatpak-builder --force-clean build-dir com.allium.Allium.yml
-          flatpak build-bundle build-dir Allium.flatpak com.allium.Allium --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo
+          flatpak-builder --repo=repo --force-clean build-dir com.allium.Allium.yml
+          flatpak build-bundle repo Allium.flatpak com.allium.Allium --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
