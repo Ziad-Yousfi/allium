@@ -1,0 +1,158 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        working-directory: rust
+        shell: bash
+        run: |
+          export RUSTFLAGS="-C target-feature=+crt-static"
+          cargo build --release
+          mkdir -p dist
+          cp target/release/Allium.exe dist/
+          cp target/release/allium-chat.exe dist/
+      - name: Build installer
+        working-directory: rust
+        shell: pwsh
+        run: |
+          & "${env:LOCALAPPDATA}\Programs\Inno Setup 6\ISCC.exe" installer/Allium.iss
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            rust/dist/Allium.exe
+            rust/dist/allium-chat.exe
+            rust/installer/output/Allium-Setup-2.0.0.exe
+
+  build-macos:
+    strategy:
+      matrix:
+        include:
+          - arch: aarch64
+            runner: macos-latest
+          - arch: x86_64
+            runner: macos-13
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.arch }}-apple-darwin
+      - name: Build
+        working-directory: rust
+        run: |
+          cargo build --release --target ${{ matrix.arch }}-apple-darwin
+          mkdir -p dist
+          cp target/${{ matrix.arch }}-apple-darwin/release/Allium dist/Allium-${{ matrix.arch }}
+      - name: Create dmg
+        working-directory: rust
+        run: |
+          APP=Allium-${{ matrix.arch }}
+          mkdir -p dmg
+          cp dist/$APP dmg/Allium
+          chmod +x dmg/Allium
+          hdiutil create -volname "Allium" -srcfolder dmg -ov -format UDZO Allium-${{ matrix.arch }}.dmg
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: rust/Allium-${{ matrix.arch }}.dmg
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        working-directory: rust
+        run: |
+          cargo build --release
+          mkdir -p dist
+          cp target/release/Allium dist/Allium
+          cp target/release/allium-chat dist/allium-chat
+          tar czf Allium-linux-x86_64.tar.gz -C dist Allium allium-chat
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-x86_64
+          path: rust/Allium-linux-x86_64.tar.gz
+
+  build-linux-arm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-gnu
+      - name: Install cross linker
+        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: Build
+        working-directory: rust
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+        run: |
+          cargo build --release --target aarch64-unknown-linux-gnu
+          mkdir -p dist
+          cp target/aarch64-unknown-linux-gnu/release/Allium dist/Allium
+          cp target/aarch64-unknown-linux-gnu/release/allium-chat dist/allium-chat
+          tar czf Allium-linux-aarch64.tar.gz -C dist Allium allium-chat
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-aarch64
+          path: rust/Allium-linux-aarch64.tar.gz
+
+  flatpak:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install flatpak-builder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+      - name: Build
+        working-directory: rust
+        run: echo "flatpak packaging not configured yet" && exit 0
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        if: false
+        with:
+          name: flatpak
+          path: rust/*.flatpak
+
+  release:
+    needs: [build-windows, build-macos, build-linux, build-linux-arm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.0
+          name: Allium 2.0.0
+          body: |
+            Allium 2.0.0 — the same app, rewritten in Rust (egui, CPU rasterizer). No .NET, no WebView2, no npm. Low memory footprint. History and settings from the 1.x (.NET) version are reused as-is.
+          files: |
+            artifacts/**/*.exe
+            artifacts/**/*.dmg
+            artifacts/**/*.tar.gz
+            artifacts/**/*.flatpak
+            artifacts/**/*.AppImage
